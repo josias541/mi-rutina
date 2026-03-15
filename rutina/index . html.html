@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<title>Reto 21 Días</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3d;
+  --accent: #7c6af7;
+  --accent2: #f7c26a;
+  --accent3: #6af7c2;
+  --text: #e8e8f0;
+  --muted: #5a5a7a;
+  --done-border: #4ade80;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; }
+body {
+  background:var(--bg); color:var(--text);
+  font-family:'DM Mono',monospace; min-height:100vh; overflow-x:hidden;
+}
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(124,106,247,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(124,106,247,0.04) 1px,transparent 1px);
+  background-size:40px 40px; pointer-events:none; z-index:0;
+}
+.container { max-width:430px; margin:0 auto; padding:0 0 110px; position:relative; z-index:1; }
+
+/* HEADER */
+.header { padding:44px 20px 16px; }
+.header-label { font-size:9px; font-weight:500; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:6px; }
+.header-row { display:flex; align-items:flex-end; justify-content:space-between; }
+.header-title { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; line-height:1; letter-spacing:-1px; }
+.header-title span { color:var(--accent); }
+.date-badge { display:flex; align-items:center; gap:5px; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:5px 12px; font-size:10px; color:var(--muted); }
+
+/* QUOTE */
+.quote-card {
+  margin:0 16px 14px;
+  background:linear-gradient(135deg,rgba(124,106,247,0.12),rgba(106,247,194,0.06));
+  border:1px solid rgba(124,106,247,0.25); border-radius:18px; padding:16px 18px;
+  position:relative; overflow:hidden;
+}
+.quote-card::before {
+  content:'"'; position:absolute; top:-10px; left:12px;
+  font-family:'Syne',sans-serif; font-size:80px;
+  color:rgba(124,106,247,0.15); line-height:1; pointer-events:none;
+}
+.quote-day-label { font-size:9px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:6px; }
+.quote-text { font-family:'Syne',sans-serif; font-size:13px; font-weight:600; color:var(--text); line-height:1.55; font-style:italic; }
+
+/* 21-DAY GRID */
+.days-wrap { padding:0 16px 14px; }
+.days-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.days-title { font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+.days-count { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; color:var(--accent2); }
+.days-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.day-dot {
+  aspect-ratio:1; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-family:'Syne',sans-serif; font-weight:700;
+  transition:all 0.3s; border:1px solid var(--border);
+  background:var(--surface); color:var(--muted);
+}
+.day-dot.completed { background:linear-gradient(135deg,rgba(74,222,128,0.25),rgba(106,247,194,0.15)); border-color:rgba(74,222,128,0.4); color:var(--done-border); }
+.day-dot.current { background:linear-gradient(135deg,rgba(124,106,247,0.3),rgba(124,106,247,0.15)); border-color:rgba(124,106,247,0.6); color:var(--accent); box-shadow:0 0 12px rgba(124,106,247,0.25); animation:pulse-day 2s ease-in-out infinite; }
+.day-dot.future { opacity:0.3; }
+@keyframes pulse-day { 0%,100%{box-shadow:0 0 12px rgba(124,106,247,0.25)} 50%{box-shadow:0 0 22px rgba(124,106,247,0.5)} }
+
+/* BIG BAR */
+.big-bar-wrap { margin:0 16px 4px; }
+.big-bar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+.big-bar-label { font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+.big-bar-pct { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--accent3); }
+.big-bar-bg { height:8px; background:var(--surface2); border-radius:8px; overflow:hidden; }
+.big-bar-fill {
+  height:100%; background:linear-gradient(90deg,var(--accent),var(--accent3));
+  border-radius:8px; transition:width 0.9s cubic-bezier(0.4,0,0.2,1); width:0%;
+  position:relative;
+}
+.big-bar-fill::after {
+  content:''; position:absolute; right:0; top:50%; transform:translateY(-50%);
+  width:12px; height:12px; background:white; border-radius:50%;
+  box-shadow:0 0 8px rgba(106,247,194,0.8);
+  display:none;
+}
+.big-bar-fill.has-progress::after { display:block; }
+
+/* DAILY PROGRESS CARD */
+.progress-wrap { padding:14px 16px 14px; }
+.progress-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px;
+  display:flex; align-items:center; gap:18px; position:relative; overflow:hidden;
+}
+.progress-card::before { content:''; position:absolute; top:-30px; right:-30px; width:100px; height:100px; background:radial-gradient(circle,rgba(124,106,247,0.15) 0%,transparent 70%); pointer-events:none; }
+.ring-wrap { flex-shrink:0; position:relative; width:72px; height:72px; }
+.ring-wrap svg { transform:rotate(-90deg); width:72px; height:72px; }
+.ring-bg { fill:none; stroke:var(--surface2); stroke-width:5; }
+.ring-progress { fill:none; stroke:var(--accent); stroke-width:5; stroke-linecap:round; stroke-dasharray:194.8; stroke-dashoffset:194.8; transition:stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1); }
+.ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ring-pct { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; line-height:1; }
+.ring-label { font-size:7px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+.progress-info { flex:1; min-width:0; }
+.progress-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:3px; }
+.progress-sub { font-size:10px; color:var(--muted); margin-bottom:10px; }
+.prog-bar-bg { height:4px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+.prog-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent3)); border-radius:4px; transition:width 0.8s cubic-bezier(0.4,0,0.2,1); width:0%; }
+
+/* SECTION */
+.section-label { padding:0 20px 10px; font-size:9px; letter-spacing:2.5px; color:var(--muted); text-transform:uppercase; }
+
+/* TASKS */
+.tasks { padding:0 16px; display:flex; flex-direction:column; gap:8px; }
+.task-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px;
+  display:flex; align-items:center; gap:12px; cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  position:relative; overflow:hidden;
+  user-select:none; -webkit-user-select:none; touch-action:manipulation;
+}
+.task-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent); border-radius:0 4px 4px 0; opacity:0; transition:opacity 0.3s; }
+.task-card:active { transform:scale(0.98); }
+.task-card.done { background:rgba(46,125,82,0.12); border-color:rgba(74,222,128,0.25); }
+.task-card.done::before { opacity:1; background:var(--done-border); }
+.task-card.active-now { border-color:rgba(247,194,106,0.5); box-shadow:0 0 18px rgba(247,194,106,0.1); }
+.task-card.active-now::before { opacity:1; background:var(--accent2); }
+.checkbox { width:24px; height:24px; border:2px solid var(--border); border-radius:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all 0.3s; }
+.task-card.done .checkbox { background:var(--done-border); border-color:var(--done-border); }
+.checkbox svg { opacity:0; transform:scale(0.7); transition:all 0.2s; }
+.task-card.done .checkbox svg { opacity:1; transform:scale(1); }
+.task-card.active-now .checkbox { border-color:var(--accent2); }
+.task-icon { font-size:20px; flex-shrink:0; width:38px; height:38px; background:var(--surface2); border-radius:11px; display:flex; align-items:center; justify-content:center; transition:all 0.3s; }
+.task-card.done .task-icon { background:rgba(74,222,128,0.08); }
+.task-card.active-now .task-icon { background:rgba(247,194,106,0.12); animation:pulse-icon 2s ease-in-out infinite; }
+@keyframes pulse-icon { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.task-content { flex:1; min-width:0; }
+.task-name { font-family:'Syne',sans-serif; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:color 0.3s; }
+.task-card.done .task-name { text-decoration:line-through; color:var(--muted); }
+.task-time { font-size:10px; color:var(--muted); margin-top:2px; }
+.task-card.active-now .task-time { color:var(--accent2); }
+.now-badge { font-size:8px; background:var(--accent2); color:var(--bg); font-weight:700; padding:2px 7px; border-radius:10px; letter-spacing:0.5px; text-transform:uppercase; flex-shrink:0; animation:blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+/* BOTTOM BAR */
+.bottom-bar {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px; z-index:100;
+  padding:10px 16px 24px;
+  background:linear-gradient(transparent,var(--bg) 38%);
+  display:flex; gap:8px;
+}
+.btn-reset { flex:1; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; padding:13px; border-radius:14px; cursor:pointer; text-transform:uppercase; transition:all 0.2s; }
+.btn-reset:active { transform:scale(0.97); }
+.btn-celebrate { flex:2; background:linear-gradient(135deg,var(--accent),#a855f7); border:none; color:white; font-family:'Syne',sans-serif; font-size:12px; font-weight:700; padding:13px; border-radius:14px; cursor:pointer; display:none; transition:all 0.2s; letter-spacing:0.5px; }
+.btn-celebrate.visible { display:block; }
+.btn-celebrate:active { transform:scale(0.97); }
+
+/* OVERLAYS */
+.overlay { position:fixed; inset:0; z-index:200; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:32px; background:rgba(10,10,15,0.97); }
+.overlay.show { display:flex; }
+.ov-emoji { font-size:68px; animation:bounce 1s ease-in-out infinite alternate; }
+@keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-12px)} }
+.ov-title { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.1; }
+.ov-sub { font-size:12px; color:var(--muted); max-width:280px; line-height:1.7; }
+.ov-day-badge { background:linear-gradient(135deg,rgba(124,106,247,0.2),rgba(106,247,194,0.1)); border:1px solid rgba(124,106,247,0.4); border-radius:12px; padding:10px 22px; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--accent2); }
+.ov-quote { font-family:'Syne',sans-serif; font-size:12px; font-weight:600; font-style:italic; color:var(--text); max-width:290px; line-height:1.6; border-left:3px solid var(--accent); padding-left:12px; text-align:left; }
+.btn-overlay { background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:'Syne',sans-serif; font-size:12px; font-weight:600; padding:13px 28px; border-radius:14px; cursor:pointer; letter-spacing:0.5px; transition:all 0.2s; width:100%; max-width:280px; }
+.btn-overlay:active { transform:scale(0.97); }
+.btn-overlay.primary { background:linear-gradient(135deg,var(--accent),#a855f7); border:none; color:white; }
+.final-stars { font-size:32px; letter-spacing:6px; }
+
+/* INSTALL BANNER */
+.install-banner { margin:0 16px 12px; background:linear-gradient(135deg,rgba(124,106,247,0.12),rgba(106,247,194,0.06)); border:1px solid rgba(124,106,247,0.25); border-radius:14px; padding:12px 14px; display:none; align-items:center; gap:10px; }
+.install-banner.visible { display:flex; }
+.install-text { flex:1; font-size:10px; color:var(--text); line-height:1.5; }
+.install-text strong { font-family:'Syne',sans-serif; font-size:11px; }
+.btn-install { background:var(--accent); border:none; color:white; font-family:'Syne',sans-serif; font-size:10px; font-weight:700; padding:7px 12px; border-radius:9px; cursor:pointer; flex-shrink:0; }
+.btn-dismiss { background:none; border:none; color:var(--muted); font-size:14px; cursor:pointer; padding:4px; }
+
+/* CONFETTI */
+.particle { position:fixed; border-radius:2px; pointer-events:none; z-index:300; animation:fall linear forwards; }
+@keyframes fall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="header-label">Reto · 21 Días · Construye el hábito</div>
+    <div class="header-row">
+      <h1 class="header-title">RETO<br><span>21 DÍAS</span></h1>
+      <div class="date-badge">📅 <span id="todayDate">—</span></div>
+    </div>
+  </header>
+
+  <div class="quote-card">
+    <div class="quote-day-label">💬 Frase · <span id="quoteDay"></span></div>
+    <div class="quote-text" id="quoteText">…</div>
+  </div>
+
+  <div class="days-wrap">
+    <div class="days-header">
+      <div class="days-title">Progreso del reto</div>
+      <div class="days-count" id="daysCount">Día 1 / 21</div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+  </div>
+
+  <div class="big-bar-wrap">
+    <div class="big-bar-header">
+      <div class="big-bar-label">Avance total del reto</div>
+      <div class="big-bar-pct" id="bigBarPct">0%</div>
+    </div>
+    <div class="big-bar-bg"><div class="big-bar-fill" id="bigBarFill"></div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 72 72">
+          <circle class="ring-bg" cx="36" cy="36" r="31"/>
+          <circle class="ring-progress" id="ringProgress" cx="36" cy="36" r="31"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-pct" id="pctText">0%</span>
+          <span class="ring-label">hoy</span>
+        </div>
+      </div>
+      <div class="progress-info">
+        <div class="progress-title" id="progressTitle">Comienza tu día 💪</div>
+        <div class="progress-sub" id="progressSub">0 de 8 tareas</div>
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="progBarFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    <div>📲</div>
+    <div class="install-text"><strong>Instalar app</strong><br>Agrégala a tu pantalla de inicio</div>
+    <button class="btn-install" id="btnInstall">Instalar</button>
+    <button class="btn-dismiss" id="btnDismiss">✕</button>
+  </div>
+
+  <div class="section-label">Tareas de hoy</div>
+  <div class="tasks" id="taskList"></div>
+</div>
+
+<div class="bottom-bar">
+  <button class="btn-reset" onclick="resetDay()">↺ Hoy</button>
+  <button class="btn-celebrate" id="btnCelebrate" onclick="showDayCelebration()">¡Día completo! 🏆</button>
+</div>
+
+<!-- Day complete overlay -->
+<div class="overlay" id="celebOverlay">
+  <div class="ov-emoji" id="celebEmoji">🎯</div>
+  <div class="ov-title" id="celebTitle">¡DÍA COMPLETADO!</div>
+  <div class="ov-day-badge" id="celebDayBadge">Día 1 de 21 ✓</div>
+  <div class="ov-quote" id="celebQuote"></div>
+  <div class="ov-sub" id="celebSub"></div>
+  <button class="btn-overlay primary" onclick="closeCelebration()">Seguir avanzando →</button>
+</div>
+
+<!-- 21-day complete overlay -->
+<div class="overlay" id="finalOverlay">
+  <div class="ov-emoji">🏆</div>
+  <div class="final-stars">⭐⭐⭐</div>
+  <div class="ov-title">¡21 DÍAS<br>COMPLETADOS!</div>
+  <div class="ov-sub">Has demostrado que tienes la disciplina de los grandes. 21 días de rutina perfecta. Ahora este no es un reto — <strong style="color:var(--accent3)">es quién eres.</strong></div>
+  <button class="btn-overlay primary" onclick="restartChallenge()">🔄 Nuevo reto de 21 días</button>
+  <button class="btn-overlay" onclick="document.getElementById('finalOverlay').classList.remove('show')">Ver mi progreso</button>
+</div>
+
+<script>
+const TASKS = [
+  {id:'meditacion',  time:'6:05 AM',  name:'Meditación',        icon:'🧘'},
+  {id:'afirmaciones',time:'6:20 AM',  name:'Afirmaciones',       icon:'✨'},
+  {id:'trading',     time:'9:15 AM',  name:'Sesión de Trading',  icon:'📈'},
+  {id:'video',       time:'11:00 AM', name:'Video de Trading',   icon:'🎬'},
+  {id:'audio1',      time:'3:00 PM',  name:'Audiolibro',         icon:'🎧'},
+  {id:'ingles',      time:'4:00 PM',  name:'Estudiar Inglés',    icon:'🌐'},
+  {id:'audio2',      time:'5:00 PM',  name:'Audiolibro (tarde)', icon:'📚'},
+  {id:'ejercicio',   time:'8:15 PM',  name:'Ejercicio',          icon:'💪'},
+];
+
+const TASK_MINS = {
+  meditacion:6*60+5,afirmaciones:6*60+20,trading:9*60+15,video:11*60,
+  audio1:15*60,ingles:16*60,audio2:17*60,ejercicio:20*60+15
+};
+
+const QUOTES = [
+  {text:"El primer día es el más valioso. Has tomado la decisión que muchos posponen para siempre.", emoji:"🌱"},
+  {text:"La consistencia es la forma más poderosa de inteligencia. Día 2 y ya estás adelante.", emoji:"🔥"},
+  {text:"Tres días seguidos. Tu cerebro empieza a registrar este camino como hábito.", emoji:"🧠"},
+  {text:"Los mercados recompensan a los preparados. Cada sesión de trading es una ventaja acumulada.", emoji:"📈"},
+  {text:"Cinco días de meditación cambian cómo procesas las pérdidas. Sigue entrenando tu mente.", emoji:"🧘"},
+  {text:"El inglés que estudias hoy abre puertas que ni imaginas todavía. Invierte sin parar.", emoji:"🌐"},
+  {text:"Primera semana completa. Eso ya te pone en el 10% de quienes empiezan un reto.", emoji:"🏅"},
+  {text:"A mitad del camino los débiles se rinden. Los grandes aceleran. Tú aceleras.", emoji:"⚡"},
+  {text:"El cuerpo que ejercitas y la mente que nutre son la mejor inversión de tu vida.", emoji:"💪"},
+  {text:"10 días. Cada afirmación que pronuncias reprograma tu subconsciente hacia el éxito.", emoji:"✨"},
+  {text:"Más de la mitad del reto detrás de ti. Los hábitos ya están grabados en tu neurología.", emoji:"🎯"},
+  {text:"La disciplina es el puente entre tus metas y tus logros. Hoy cruzaste otro tramo.", emoji:"🌉"},
+  {text:"13 días de videos de trading. Estás viendo patrones que antes eran invisibles para ti.", emoji:"👁️"},
+  {text:"Dos semanas exactas. Tu versión de hace 14 días no creería lo que eres hoy.", emoji:"🔮"},
+  {text:"Quedan 6 días. Lo que empezaste merece ser terminado con la misma fuerza con que comenzaste.", emoji:"🦁"},
+  {text:"Día 16. Cada audiolibro escuchado es sabiduría compuesta que el mercado no puede quitarte.", emoji:"📚"},
+  {text:"Cuatro días más. El trader que serás mañana lo construyes tú hoy, sin excusas.", emoji:"🎖️"},
+  {text:"El ejercicio no es opcional: es el combustible de una mente de alto rendimiento y alta ganancia.", emoji:"⚡"},
+  {text:"Solo 3 días más. El hábito está grabado en ti para siempre. No hay vuelta atrás.", emoji:"🚀"},
+  {text:"Penúltimo día. Mañana cruzas la meta. La versión nueva de ti ya existe y te espera.", emoji:"🌅"},
+  {text:"DÍA 21. Lo lograste. Ahora este no es un reto — es exactamente quién eres.", emoji:"🏆"},
+];
+
+const DAY_SUBS = [
+  "El primer paso es el más valioso. El viaje de 21 días ha comenzado.",
+  "Dos días seguidos. La inercia del éxito ya trabaja a tu favor.",
+  "Tres de tres. Tu cerebro empieza a asociar la mañana con victorias.",
+  "Cuatro días. Cada tarea completada es una promesa cumplida a ti mismo.",
+  "Cinco días de rutina. Eso ya es más constancia que la mayoría.",
+  "Seis días perfectos. La semana casi completa — ¡ciérrala fuerte!",
+  "¡Primera semana completa! Eres del 10% que cumple lo que empieza.",
+  "Ocho días. La segunda semana empieza con toda la energía acumulada.",
+  "Nueve días de disciplina pura. Tu futuro yo te lo agradecerá.",
+  "Diez días completados. Eres oficialmente a mitad del camino hacia el hábito.",
+  "Once días. Más de la mitad del reto ya vive en tu historial.",
+  "Doce días sin parar. La disciplina ya es parte de tu identidad.",
+  "Trece días. La segunda semana se cierra con poder.",
+  "¡Dos semanas exactas! 14 de 21. Imparable.",
+  "Quince días. Solo 6 más y el hábito será para siempre.",
+  "Dieciséis días de grandeza diaria. Nadie te puede quitar esto.",
+  "Diecisiete. El final del reto ya se ve en el horizonte.",
+  "Dieciocho días. Estás en el 86% del camino. No te detengas ahora.",
+  "Diecinueve días. Tres más y cambias tu vida para siempre.",
+  "Veinte días. Mañana es el día final. Duerme sabiendo que eres grande.",
+  "21 días completados. Has transformado la disciplina en identidad. 🎉",
+];
+
+/* STATE */
+let cd = JSON.parse(localStorage.getItem('reto21_v3') || 'null');
+function freshChallenge() { return {startDate:getTodayKey(), completedDays:[], dailyState:{}}; }
+if (!cd) { cd = freshChallenge(); save(); }
+function save() { localStorage.setItem('reto21_v3', JSON.stringify(cd)); }
+function getTodayKey() { return new Date().toISOString().slice(0,10); }
+
+function getDayNumber() {
+  const start = new Date(cd.startDate+'T00:00:00');
+  const today = new Date(getTodayKey()+'T00:00:00');
+  return Math.min(Math.max(Math.floor((today-start)/86400000)+1, 1), 21);
+}
+
+function getTodayState() {
+  const k = getTodayKey();
+  if (!cd.dailyState[k]) cd.dailyState[k]={};
+  return cd.dailyState[k];
+}
+
+function getCurrentTaskId() {
+  const s = getTodayState();
+  const now = new Date();
+  const mins = now.getHours()*60+now.getMinutes();
+  const ids = Object.keys(TASK_MINS);
+  for (let i=ids.length-1;i>=0;i--) {
+    if (mins>=TASK_MINS[ids[i]]) return s[ids[i]] ? null : ids[i];
+  }
+  return s[ids[0]] ? null : ids[0];
+}
+
+function getDateForDay(n) {
+  const d = new Date(cd.startDate+'T00:00:00');
+  d.setDate(d.getDate()+n-1);
+  return d.toISOString().slice(0,10);
+}
+
+/* RENDER */
+function render() {
+  const s = getTodayState();
+  const dayNum = getDayNumber();
+  const activeId = getCurrentTaskId();
+  const done = TASKS.filter(t=>s[t.id]).length;
+  const total = TASKS.length;
+  const pct = Math.round((done/total)*100);
+  const qi = Math.min(dayNum-1, 20);
+
+  // Quote
+  document.getElementById('quoteText').textContent = QUOTES[qi].text;
+  document.getElementById('quoteDay').textContent = `Día ${dayNum}`;
+
+  // Days grid
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML='';
+  for (let i=1;i<=21;i++) {
+    const dt = getDateForDay(i);
+    const isComp = cd.completedDays.includes(dt);
+    const isCurr = i===dayNum;
+    const isFut = i>dayNum;
+    const dot = document.createElement('div');
+    dot.className='day-dot'+(isComp?' completed':isCurr?' current':isFut?' future':'');
+    dot.textContent = isComp ? '✓' : i;
+    grid.appendChild(dot);
+  }
+
+  // Big bar
+  const compCount = cd.completedDays.length;
+  const bigPct = Math.round((compCount/21)*100);
+  const bigFill = document.getElementById('bigBarFill');
+  bigFill.style.width = bigPct+'%';
+  bigFill.className = 'big-bar-fill'+(bigPct>0?' has-progress':'');
+  document.getElementById('bigBarPct').textContent = bigPct+'%';
+  document.getElementById('daysCount').textContent = `Día ${dayNum} / 21`;
+
+  // Daily ring
+  const circ = 2*Math.PI*31;
+  document.getElementById('ringProgress').style.strokeDashoffset = circ-(circ*pct/100);
+  document.getElementById('pctText').textContent = pct+'%';
+  document.getElementById('progressSub').textContent = `${done} de ${total} tareas`;
+  document.getElementById('progBarFill').style.width = pct+'%';
+  const msgs=['Comienza tu día 💪','Buen inicio 🌅','Vas bien 🔥','A mitad ⚡','Casi listo 🎯','¡Imparable! 🏆'];
+  const mi = done===total ? msgs.length-1 : Math.min(Math.floor((done/total)*(msgs.length-1)),msgs.length-2);
+  document.getElementById('progressTitle').textContent = msgs[mi];
+
+  // Celebrate btn
+  const btn = document.getElementById('btnCelebrate');
+  if (done===total) btn.classList.add('visible'); else btn.classList.remove('visible');
+
+  // Tasks
+  const list = document.getElementById('taskList');
+  list.innerHTML='';
+  TASKS.forEach(task=>{
+    const isDone=!!s[task.id], isActive=task.id===activeId;
+    const card=document.createElement('div');
+    card.className='task-card'+(isDone?' done':'')+(isActive?' active-now':'');
+    card.innerHTML=`
+      <div class="checkbox">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="task-icon">${task.icon}</div>
+      <div class="task-content">
+        <div class="task-name">${task.name}</div>
+        <div class="task-time">${task.time}</div>
+      </div>
+      ${isActive?'<div class="now-badge">Ahora</div>':''}
+    `;
+    card.addEventListener('click',()=>toggleTask(task.id));
+    list.appendChild(card);
+  });
+
+  // Date
+  const d=new Date();
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  document.getElementById('todayDate').textContent=`${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+/* ACTIONS */
+function toggleTask(id) {
+  const s = getTodayState();
+  s[id]=!s[id];
+  save();
+  if (navigator.vibrate) navigator.vibrate(s[id]?[50]:[30]);
+  render();
+  if (TASKS.every(t=>s[t.id])) { markDayComplete(); setTimeout(showDayCelebration,400); }
+}
+
+function markDayComplete() {
+  const today=getTodayKey();
+  if (!cd.completedDays.includes(today)) { cd.completedDays.push(today); save(); }
+}
+
+function resetDay() {
+  if (!confirm('¿Reiniciar las tareas de hoy?')) return;
+  const today=getTodayKey();
+  cd.dailyState[today]={};
+  cd.completedDays=cd.completedDays.filter(d=>d!==today);
+  save(); render();
+}
+
+function showDayCelebration() {
+  const dayNum=getDayNumber();
+  if (cd.completedDays.length>=21) {
+    document.getElementById('finalOverlay').classList.add('show');
+    spawnConfetti(130); return;
+  }
+  const qi=Math.min(dayNum-1,20);
+  document.getElementById('celebEmoji').textContent=QUOTES[qi].emoji;
+  document.getElementById('celebTitle').textContent=`¡DÍA ${dayNum} COMPLETADO!`;
+  document.getElementById('celebDayBadge').textContent=`Día ${dayNum} de 21 ✓ — ${cd.completedDays.length} días totales`;
+  document.getElementById('celebQuote').textContent=QUOTES[qi].text;
+  document.getElementById('celebSub').textContent=DAY_SUBS[Math.min(dayNum-1,20)];
+  document.getElementById('celebOverlay').classList.add('show');
+  spawnConfetti(60);
+}
+
+function closeCelebration() { document.getElementById('celebOverlay').classList.remove('show'); }
+
+function restartChallenge() {
+  if (!confirm('¿Iniciar un nuevo reto de 21 días? El progreso anterior se borrará.')) return;
+  cd=freshChallenge(); save();
+  document.getElementById('finalOverlay').classList.remove('show');
+  render();
+}
+
+function spawnConfetti(count=60) {
+  const colors=['#7c6af7','#f7c26a','#6af7c2','#f76a6a','#6ab8f7','#ffffff'];
+  for (let i=0;i<count;i++) {
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='particle';
+      const c=colors[Math.floor(Math.random()*colors.length)];
+      const isCircle=Math.random()>0.5;
+      p.style.cssText=`left:${Math.random()*100}vw;background:${c};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.4}s;width:${5+Math.random()*8}px;height:${5+Math.random()*8}px;border-radius:${isCircle?'50%':'2px'}`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),4000);
+    },i*25);
+  }
+}
+
+/* PWA INSTALL */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('visible');
+});
+document.getElementById('btnInstall').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('installBanner').classList.remove('visible');
+});
+document.getElementById('btnDismiss').addEventListener('click',()=>{
+  document.getElementById('installBanner').classList.remove('visible');
+});
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(render,60000);
+render();
+</script>
+</body>
+</html>
